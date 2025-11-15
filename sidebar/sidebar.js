@@ -7,18 +7,6 @@ const btnClear = document.getElementById('btn-clear');
 const btnClose = document.getElementById('close-sidebar');
 const btnSettings = document.getElementById('btn-settings');
 const debugStatus = document.getElementById('debug-status');
-function safeGet(defaults, cb) {
-  try {
-    if (!chrome || !chrome.storage || !chrome.storage.local) { cb(defaults); return; }
-    chrome.storage.local.get(defaults, (res) => { cb(res || defaults); });
-  } catch (_) { cb(defaults); }
-}
-function safeSet(obj) {
-  try {
-    if (!chrome || !chrome.storage || !chrome.storage.local) return;
-    chrome.storage.local.set(obj);
-  } catch (_) {}
-}
 let saveTimer = null;
 function composePrompt(aText, bText, cText) {
   let tpl = DEFAULT_PROMPT_VAL;
@@ -43,7 +31,7 @@ function updateFinalPrompt() {
   const cText = c.value || '';
   const aText = a.value || '';
   const bText = b.value || '';
-  finalBox.value = composePrompt(aText, bText, cText);
+  finalBox.value = composePrompt(aText, bText, cText, DEFAULT_PROMPT_VAL);
 }
 function loadCText() {
   safeGet({ cText: '' }, (res) => {
