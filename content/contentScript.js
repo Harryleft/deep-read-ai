@@ -55,13 +55,12 @@ function buildShadowSidebar(el) {
   .field { display: flex; flex-direction: column; gap: 6px; }
   .label { font-size: 12px; color: #6b7280; }
   textarea { width: 100%; min-height: 100px; resize: vertical; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px; background: #ffffff; }
-  #final-prompt { min-height: 160px; }
-  </style>
+    </style>
   <div class="wrap">
     <div class="toolbar">
       <button id="close-sidebar">关闭</button>
       <button id="btn-copy">复制</button>
-      <button id="btn-clear">清除</button>
+        <button id="btn-clear">清除</button>
       <button id="btn-settings">设置</button>
     </div>
     <div class="field">
@@ -80,15 +79,10 @@ function buildShadowSidebar(el) {
       <div class="label">分析 C</div>
       <textarea id="box-c" placeholder="输入分析 C 文本或指令"></textarea>
     </div>
-    <div class="field">
-      <div class="label">最终提示词</div>
-      <textarea id="final-prompt" readonly></textarea>
-    </div>
-  </div>`;
+    </div>`;
   const a = root.querySelector("#box-a");
   const b = root.querySelector("#box-b");
   const c = root.querySelector("#box-c");
-  const finalBox = root.querySelector("#final-prompt");
   const btnCopy = root.querySelector("#btn-copy");
   const btnClear = root.querySelector("#btn-clear");
   const btnClose = root.querySelector("#close-sidebar");
@@ -117,14 +111,7 @@ function buildShadowSidebar(el) {
     });
   }
   function updateFinalPrompt() {
-    if (!alive) return;
-    try {
-      if (!finalBox || !a || !b || !c) return;
-      const cText = c.value || '';
-      const aText = a.value || '';
-      const bText = b.value || '';
-      finalBox.value = composePrompt(aText, bText, cText);
-    } catch (_) { dbg('updateFinalPrompt-error'); }
+    // Function removed - no final prompt display needed
   }
   function loadCText() {
     safeGet({ cText: '' }, (res) => {
@@ -139,12 +126,16 @@ function buildShadowSidebar(el) {
       safeSet({ cText: c.value || '' });
     }, 200);
   }
-  a.addEventListener('input', updateFinalPrompt);
-  b.addEventListener('input', updateFinalPrompt);
-  c.addEventListener('input', () => { updateFinalPrompt(); persistCTextDebounced(); });
+  a.addEventListener('input', persistCTextDebounced);
+  b.addEventListener('input', persistCTextDebounced);
+  c.addEventListener('input', persistCTextDebounced);
   btnCopy.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(finalBox.value || "");
+      const aText = a.value || '';
+      const bText = b.value || '';
+      const cText = c.value || '';
+      const finalPrompt = composePrompt(aText, bText, cText);
+      await navigator.clipboard.writeText(finalPrompt);
       const t = btnCopy.textContent;
       btnCopy.textContent = "已复制";
       setTimeout(() => { btnCopy.textContent = t; }, 1000);

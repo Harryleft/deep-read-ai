@@ -1,7 +1,6 @@
 const a = document.getElementById('box-a');
 const b = document.getElementById('box-b');
 const c = document.getElementById('box-c');
-const finalBox = document.getElementById('final-prompt');
 const btnCopy = document.getElementById('btn-copy');
 const btnClear = document.getElementById('btn-clear');
 const btnClose = document.getElementById('close-sidebar');
@@ -28,10 +27,7 @@ function loadDefaultPrompt() {
   });
 }
 function updateFinalPrompt() {
-  const cText = c.value || '';
-  const aText = a.value || '';
-  const bText = b.value || '';
-  finalBox.value = composePrompt(aText, bText, cText, DEFAULT_PROMPT_VAL);
+  // Function removed - no final prompt display needed
 }
 function loadCText() {
   safeGet({ cText: '' }, (res) => {
@@ -46,12 +42,16 @@ function persistCTextDebounced() {
   }, 200);
 }
 function bind() {
-a.addEventListener('input', updateFinalPrompt);
-b.addEventListener('input', updateFinalPrompt);
-c.addEventListener('input', () => { updateFinalPrompt(); persistCTextDebounced(); });
+a.addEventListener('input', persistCTextDebounced);
+b.addEventListener('input', persistCTextDebounced);
+c.addEventListener('input', persistCTextDebounced);
   btnCopy.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(finalBox.value || "");
+      const aText = a.value || '';
+      const bText = b.value || '';
+      const cText = c.value || '';
+      const finalPrompt = composePrompt(aText, bText, cText, DEFAULT_PROMPT_VAL);
+      await navigator.clipboard.writeText(finalPrompt);
       const t = btnCopy.textContent;
       btnCopy.textContent = "已复制";
       setTimeout(() => { btnCopy.textContent = t; }, 1000);
