@@ -95,6 +95,7 @@ function buildShadowSidebar(el) {
   const btnSettings = root.querySelector("#btn-settings");
   const debugStatus = root.querySelector("#debug-status");
   let saveTimer = null;
+  let alive = true;
   function composePrompt(aText, bText, cText) {
     let tpl = DEFAULT_PROMPT_VAL;
     const hasPlaceholder = /\{\{\s*分析\s*A\s*\}\}|\{\{\s*分析\s*B\s*\}\}|\{\{\s*分析\s*C\s*\}\}/.test(tpl);
@@ -110,19 +111,25 @@ function buildShadowSidebar(el) {
   }
   function loadDefaultPrompt() {
     safeGet({ defaultPrompt: DEFAULT_PROMPT }, (res) => {
-      DEFAULT_PROMPT_VAL = (res && res.defaultPrompt) ? res.defaultPrompt : DEFAULT_PROMPT;
+      if (!alive) return;
+      try { DEFAULT_PROMPT_VAL = (res && res.defaultPrompt) ? res.defaultPrompt : DEFAULT_PROMPT; } catch (_) {}
       updateFinalPrompt();
     });
   }
   function updateFinalPrompt() {
-    const cText = c.value || '';
-    const aText = a.value || '';
-    const bText = b.value || '';
-    finalBox.value = composePrompt(aText, bText, cText);
+    if (!alive) return;
+    try {
+      if (!finalBox || !a || !b || !c) return;
+      const cText = c.value || '';
+      const aText = a.value || '';
+      const bText = b.value || '';
+      finalBox.value = composePrompt(aText, bText, cText);
+    } catch (_) { dbg('updateFinalPrompt-error'); }
   }
   function loadCText() {
     safeGet({ cText: '' }, (res) => {
-      c.value = (res && res.cText) || '';
+      if (!alive) return;
+      try { c.value = (res && res.cText) || ''; } catch (_) {}
       updateFinalPrompt();
     });
   }
@@ -158,8 +165,8 @@ function buildShadowSidebar(el) {
   }
   btnSettings.addEventListener('click', openOptions);
   const clearTimers = () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; } };
-  window.addEventListener("pagehide", clearTimers);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") clearTimers(); });
+  window.addEventListener("pagehide", () => { alive = false; clearTimers(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { alive = false; clearTimers(); } });
   loadDefaultPrompt();
   loadCText();
   updateFinalPrompt();
