@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "mcp__thinking__sequentialthinking",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
     ],
     "deny": [],
     "ask": []
