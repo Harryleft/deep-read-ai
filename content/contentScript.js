@@ -49,7 +49,7 @@ function renderSidebar(root){
   :host { all: initial; }
   * { box-sizing: border-box; }
   .wrap { padding: 16px; display: flex; flex-direction: column; gap: 16px; height: 100%; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: #111827; background: #ffffff; }
-  .toolbar { display: flex; align-items: center; gap: 8px; }
+  .toolbar { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid #e5e7eb; }
   .toolbar button { flex: 1; padding: 8px 12px; border: none; border-radius: 8px; background: #f3f4f6; color: #111827; cursor: pointer; font-size: 13px; transition: background .2s; }
   .toolbar button:hover { background: #e5e7eb; }
   .toolbar button:active { background: #d1d5db; }
@@ -59,12 +59,6 @@ function renderSidebar(root){
   textarea:focus { border-color: #3b82f6; outline: none; }
     </style>
   <div class="wrap">
-    <div class="toolbar">
-      <button id="close-sidebar">关闭</button>
-      <button id="btn-copy">复制</button>
-      <button id="btn-clear">清除</button>
-      <button id="btn-settings">设置</button>
-    </div>
     <div class="field">
       <div class="label">待分析文本</div>
       <textarea id="box-source" placeholder="粘贴或输入待分析文本"></textarea>
@@ -80,6 +74,12 @@ function renderSidebar(root){
     <div class="field">
       <div class="label">Claude 的回复</div>
       <textarea id="box-c" placeholder="输入 Claude 的回复或指令"></textarea>
+    </div>
+    <div class="toolbar">
+      <button id="close-sidebar">关闭</button>
+      <button id="btn-copy">复制</button>
+      <button id="btn-clear">清除</button>
+      <button id="btn-settings">设置</button>
     </div>
     </div>`;
 }
