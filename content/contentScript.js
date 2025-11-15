@@ -48,6 +48,11 @@ function buildShadowSidebar(el) {
       <button id="close-sidebar">关闭</button>
       <button id="btn-copy">复制</button>
       <button id="btn-clear">清除</button>
+      <button id="btn-settings">设置</button>
+    </div>
+    <div class="field">
+      <div class="label">待分析文本</div>
+      <textarea id="box-source" placeholder="粘贴或输入待分析文本"></textarea>
     </div>
     <div class="field">
       <div class="label">分析 A</div>
@@ -58,8 +63,8 @@ function buildShadowSidebar(el) {
       <textarea id="box-b" placeholder="粘贴 Gemini 的回复"></textarea>
     </div>
     <div class="field">
-      <div class="label">仲裁模板</div>
-      <textarea id="box-c-template" placeholder="输入对仲裁者 C 的模板"></textarea>
+      <div class="label">分析 C</div>
+      <textarea id="box-c" placeholder="输入分析 C 文本或指令"></textarea>
     </div>
     <div class="field">
       <div class="label">最终提示词</div>
@@ -68,11 +73,12 @@ function buildShadowSidebar(el) {
   </div>`;
   const a = root.querySelector("#box-a");
   const b = root.querySelector("#box-b");
-  const c = root.querySelector("#box-c-template");
+  const c = root.querySelector("#box-c");
   const finalBox = root.querySelector("#final-prompt");
   const btnCopy = root.querySelector("#btn-copy");
   const btnClear = root.querySelector("#btn-clear");
   const btnClose = root.querySelector("#close-sidebar");
+  const btnSettings = root.querySelector("#btn-settings");
   const debugStatus = root.querySelector("#debug-status");
   let saveTimer = null;
   function compose() {
@@ -83,15 +89,15 @@ function buildShadowSidebar(el) {
     finalBox.value = lines.join("\n");
   }
   function loadTemplate() {
-    chrome.storage.local.get({ cTemplate: "" }, (res) => {
-      c.value = res.cTemplate || "";
+    chrome.storage.local.get({ cText: "", cTemplate: "" }, (res) => {
+      c.value = (res.cText || res.cTemplate || "");
       compose();
     });
   }
   function scheduleSaveTemplate() {
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      chrome.storage.local.set({ cTemplate: c.value || "" });
+    chrome.storage.local.set({ cText: c.value || "" });
     }, 200);
   }
   a.addEventListener("input", compose);
@@ -113,6 +119,9 @@ function buildShadowSidebar(el) {
   btnClose.addEventListener("click", () => {
     el.style.display = "none";
     setRightSpace(false);
+  });
+  btnSettings.addEventListener("click", () => {
+    try { chrome.runtime.sendMessage({ type: "OPEN_OPTIONS" }); } catch (_) {}
   });
   loadTemplate();
   compose();

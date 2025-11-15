@@ -1,10 +1,11 @@
 const a = document.getElementById("box-a");
 const b = document.getElementById("box-b");
-const c = document.getElementById("box-c-template");
+const c = document.getElementById("box-c");
 const finalBox = document.getElementById("final-prompt");
 const btnCopy = document.getElementById("btn-copy");
 const btnClear = document.getElementById("btn-clear");
 const btnClose = document.getElementById("close-sidebar");
+const btnSettings = document.getElementById("btn-settings");
 const debugStatus = document.getElementById("debug-status");
 let saveTimer = null;
 function compose() {
@@ -15,15 +16,15 @@ function compose() {
   finalBox.value = lines.join("\n");
 }
 function loadTemplate() {
-  chrome.storage.local.get({ cTemplate: "" }, (res) => {
-    c.value = res.cTemplate || "";
+  chrome.storage.local.get({ cText: "", cTemplate: "" }, (res) => {
+    c.value = (res.cText || res.cTemplate || "");
     compose();
   });
 }
 function scheduleSaveTemplate() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    chrome.storage.local.set({ cTemplate: c.value || "" });
+    chrome.storage.local.set({ cText: c.value || "" });
   }, 200);
 }
 function bind() {
@@ -45,6 +46,9 @@ function bind() {
   });
   btnClose.addEventListener("click", () => {
     window.parent.postMessage({ type: "CLOSE_SIDEBAR" }, "*");
+  });
+  btnSettings.addEventListener("click", () => {
+    try { chrome.runtime.openOptionsPage(); } catch (_) {}
   });
 }
 loadTemplate();

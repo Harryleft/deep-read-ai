@@ -19,3 +19,9 @@ chrome.action.onClicked.addListener(async (tab) => {
     } catch (_) {}
   }
 });
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (!msg) return;
+  if (msg.type === "OPEN_OPTIONS") {
+    chrome.runtime.openOptionsPage();
+  }
+});

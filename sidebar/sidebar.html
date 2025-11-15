@@ -11,7 +11,12 @@
       <button id="close-sidebar">关闭</button>
       <button id="btn-copy">复制</button>
       <button id="btn-clear">清除</button>
+      <button id="btn-settings">设置</button>
       <span id="debug-status" class="debug-status"></span>
+    </div>
+    <div class="field">
+      <div class="label">待分析文本</div>
+      <textarea id="box-source" placeholder="粘贴或输入待分析文本"></textarea>
     </div>
     <div class="field">
       <div class="label">分析 A</div>
@@ -22,8 +27,8 @@
       <textarea id="box-b" placeholder="粘贴 Gemini 的回复"></textarea>
     </div>
     <div class="field">
-      <div class="label">仲裁模板</div>
-      <textarea id="box-c-template" placeholder="输入对仲裁者 C 的模板"></textarea>
+      <div class="label">分析 C</div>
+      <textarea id="box-c" placeholder="输入分析 C 文本或指令"></textarea>
     </div>
     <div class="field">
       <div class="label">最终提示词</div>
