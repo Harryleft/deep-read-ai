@@ -46,15 +46,17 @@ function setRightSpace(enable) {
 function renderSidebar(root){
   root.innerHTML = `
   <style>
-  * { box-sizing: border-box; }
   :host { all: initial; }
-  .wrap { padding: 12px; display: flex; flex-direction: column; gap: 12px; height: 100%; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: #111827; background: #ffffff; }
-  .toolbar { display: flex; gap: 8px; }
-  .toolbar button { padding: 6px 10px; border: 1px solid #e5e7eb; background: #f9fafb; border-radius: 6px; cursor: pointer; }
-  .toolbar button:hover { background: #f3f4f6; }
+  * { box-sizing: border-box; }
+  .wrap { padding: 16px; display: flex; flex-direction: column; gap: 16px; height: 100%; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: #111827; background: #ffffff; }
+  .toolbar { display: flex; align-items: center; gap: 8px; }
+  .toolbar button { flex: 1; padding: 8px 12px; border: none; border-radius: 8px; background: #f3f4f6; color: #111827; cursor: pointer; font-size: 13px; transition: background .2s; }
+  .toolbar button:hover { background: #e5e7eb; }
+  .toolbar button:active { background: #d1d5db; }
   .field { display: flex; flex-direction: column; gap: 6px; }
-  .label { font-size: 12px; color: #6b7280; }
-  textarea { width: 100%; min-height: 100px; resize: vertical; padding: 8px; border: 1px solid #e5e7eb; border-radius: 6px; background: #ffffff; }
+  .label { font-size: 13px; color: #4b5563; font-weight: 500; }
+  textarea { width: 100%; min-height: 100px; resize: vertical; padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafafa; color: #111827; font-size: 14px; transition: border-color .2s; }
+  textarea:focus { border-color: #3b82f6; outline: none; }
     </style>
   <div class="wrap">
     <div class="toolbar">
@@ -68,16 +70,16 @@ function renderSidebar(root){
       <textarea id="box-source" placeholder="粘贴或输入待分析文本"></textarea>
     </div>
     <div class="field">
-      <div class="label">Chat GPT的回复</div>
+      <div class="label">Chat GPT 的回复</div>
       <textarea id="box-a" placeholder="粘贴 ChatGPT 的回复"></textarea>
     </div>
     <div class="field">
-      <div class="label">Gemini的回复</div>
+      <div class="label">Gemini 的回复</div>
       <textarea id="box-b" placeholder="粘贴 Gemini 的回复"></textarea>
     </div>
     <div class="field">
-      <div class="label">Claude的回复</div>
-      <textarea id="box-c" placeholder="输入Claude的回复或指令"></textarea>
+      <div class="label">Claude 的回复</div>
+      <textarea id="box-c" placeholder="输入 Claude 的回复或指令"></textarea>
     </div>
     </div>`;
 }
@@ -171,7 +173,11 @@ function bindActions(el, els){
       await navigator.clipboard.writeText(finalPrompt);
       const t = els.btnCopy.textContent;
       els.btnCopy.textContent = "已复制";
-      setTimeout(() => { els.btnCopy.textContent = t; }, UI_FEEDBACK_MS_COPY);
+      els.btnCopy.style.background = "#10b981";
+      setTimeout(() => { 
+        els.btnCopy.textContent = t; 
+        els.btnCopy.style.background = "";
+      }, UI_FEEDBACK_MS_COPY);
     } catch (_) {}
   });
   els.btnClear.addEventListener("click", () => {
