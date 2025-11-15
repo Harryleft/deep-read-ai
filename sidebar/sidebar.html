@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AI 交叉理解提示词工作台</title>
+  <link rel="stylesheet" href="sidebar.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <button id="close-sidebar">关闭</button>
+      <button id="btn-copy">复制</button>
+      <button id="btn-clear">清除</button>
+      <span id="debug-status" class="debug-status"></span>
+    </div>
+    <div class="field">
+      <div class="label">分析 A</div>
+      <textarea id="box-a" placeholder="粘贴 ChatGPT 的回复"></textarea>
+    </div>
+    <div class="field">
+      <div class="label">分析 B</div>
+      <textarea id="box-b" placeholder="粘贴 Gemini 的回复"></textarea>
+    </div>
+    <div class="field">
+      <div class="label">仲裁模板</div>
+      <textarea id="box-c-template" placeholder="输入对仲裁者 C 的模板"></textarea>
+    </div>
+    <div class="field">
+      <div class="label">最终提示词</div>
+      <textarea id="final-prompt" readonly></textarea>
+    </div>
+  </div>
+  <script src="sidebar.js"></script>
+</body>
+<script></script>
+</html>

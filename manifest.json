@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "AI 交叉理解提示词工作台",
+  "version": "0.2.0",
+  "description": "常驻侧边栏提示词组合器（不调用AI）。",
+  "action": {
+    "default_title": "AI 交叉理解提示词工作台",
+    "default_icon": {
+      "16": "assets/icons/icon-16.svg",
+      "32": "assets/icons/icon-32.svg"
+    }
+  },
+  "background": {
+    "service_worker": "background/service_worker.js"
+  },
+  
+  "icons": {
+    "48": "assets/icons/icon-48.svg",
+    "128": "assets/icons/icon-128.svg"
+  },
+  "permissions": ["scripting", "activeTab", "storage"],
+  "host_permissions": [
+    "https://gemini.google.com/*",
+    "https://www.juchats.com/*",
+    "https://chatgpt.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://www.juchats.com/*",
+        "https://chatgpt.com/*"
+      ],
+      "js": ["content/contentScript.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
