@@ -6,6 +6,18 @@ function dbg() {
   const args = Array.prototype.slice.call(arguments);
   try { console.log.apply(console, ["[AI Sidebar]"].concat(args)); } catch (_) {}
 }
+function safeGet(defaults, cb) {
+  try {
+    if (!chrome || !chrome.storage || !chrome.storage.local) { cb(defaults); return; }
+    chrome.storage.local.get(defaults, (res) => { cb(res || defaults); });
+  } catch (_) { cb(defaults); }
+}
+function safeSet(obj) {
+  try {
+    if (!chrome || !chrome.storage || !chrome.storage.local) return;
+    chrome.storage.local.set(obj);
+  } catch (_) {}
+}
 function loadDebug() {
   try {
     chrome.storage && chrome.storage.local && chrome.storage.local.get({ debug: true }, (res) => {
@@ -102,21 +114,15 @@ function buildShadowSidebar(el) {
     finalBox.value = composePrompt(aText, bText, cText);
   }
   function loadCText() {
-    try {
-      if (!chrome || !chrome.storage || !chrome.storage.local) { updateFinalPrompt(); return; }
-      chrome.storage.local.get({ cText: '' }, (res) => {
-        try { c.value = (res && res.cText) || ''; } catch (_) {}
-        updateFinalPrompt();
-      });
-    } catch (_) { updateFinalPrompt(); }
+    safeGet({ cText: '' }, (res) => {
+      c.value = (res && res.cText) || '';
+      updateFinalPrompt();
+    });
   }
   function persistCTextDebounced() {
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      try {
-        if (!chrome || !chrome.storage || !chrome.storage.local) return;
-        chrome.storage.local.set({ cText: c.value || '' });
-      } catch (_) {}
+      safeSet({ cText: c.value || '' });
     }, 200);
   }
   a.addEventListener('input', updateFinalPrompt);
