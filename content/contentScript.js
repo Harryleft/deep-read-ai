@@ -55,26 +55,55 @@ function renderSidebar(root){
   .toolbar button:hover { background: #e5e7eb; }
   .toolbar button:active { background: #d1d5db; }
   .field { display: flex; flex-direction: column; gap: 6px; }
-  .label { font-size: 13px; color: #4b5563; font-weight: 500; }
+  .label { font-size: 13px; color: #4b5563; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
+  .checkbox-wrapper { display: flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 4px; transition: background-color 0.2s; }
+  .checkbox-wrapper:hover { background-color: #f3f4f6; }
+  .checkbox-wrapper input[type="checkbox"] { width: 14px; height: 14px; accent-color: #3b82f6; cursor: pointer; margin: 0; }
+  .checkbox-wrapper label { cursor: pointer; user-select: none; font-size: 11px; color: #6b7280; margin: 0; }
   textarea { width: 100%; min-height: 100px; resize: vertical; padding: 10px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fafafa; color: #111827; font-size: 14px; transition: border-color .2s; }
   textarea:focus { border-color: #3b82f6; outline: none; }
+  textarea:disabled { background: #f9fafb; color: #9ca3af; cursor: not-allowed; }
     </style>
   <div class="wrap">
     <div class="scroll">
       <div class="field">
-        <div class="label">待分析文本</div>
+        <div class="label">
+          待分析文本
+          <div class="checkbox-wrapper">
+            <input type="checkbox" id="checkbox-source" checked>
+            <label for="checkbox-source">包含</label>
+          </div>
+        </div>
         <textarea id="box-source" placeholder="粘贴或输入待分析文本"></textarea>
       </div>
       <div class="field">
-        <div class="label">Chat GPT 的回复</div>
+        <div class="label">
+          Chat GPT 的回复
+          <div class="checkbox-wrapper">
+            <input type="checkbox" id="checkbox-a" checked>
+            <label for="checkbox-a">包含</label>
+          </div>
+        </div>
         <textarea id="box-a" placeholder="粘贴 ChatGPT 的回复"></textarea>
       </div>
       <div class="field">
-        <div class="label">Gemini 的回复</div>
+        <div class="label">
+          Gemini 的回复
+          <div class="checkbox-wrapper">
+            <input type="checkbox" id="checkbox-b" checked>
+            <label for="checkbox-b">包含</label>
+          </div>
+        </div>
         <textarea id="box-b" placeholder="粘贴 Gemini 的回复"></textarea>
       </div>
       <div class="field">
-        <div class="label">Claude 的回复</div>
+        <div class="label">
+          Claude 的回复
+          <div class="checkbox-wrapper">
+            <input type="checkbox" id="checkbox-c" checked>
+            <label for="checkbox-c">包含</label>
+          </div>
+        </div>
         <textarea id="box-c" placeholder="输入 Claude 的回复或指令"></textarea>
       </div>
     </div>
@@ -92,6 +121,10 @@ function selectElements(root){
     b: root.querySelector("#box-b"),
     c: root.querySelector("#box-c"),
     sourceText: root.querySelector("#box-source"),
+    checkboxA: root.querySelector("#checkbox-a"),
+    checkboxB: root.querySelector("#checkbox-b"),
+    checkboxC: root.querySelector("#checkbox-c"),
+    checkboxSource: root.querySelector("#checkbox-source"),
     btnCopy: root.querySelector("#btn-copy"),
     btnClear: root.querySelector("#btn-clear"),
     btnClose: root.querySelector("#close-sidebar"),
@@ -99,27 +132,34 @@ function selectElements(root){
     debugStatus: root.querySelector("#debug-status")
   };
 }
-function composePrompt(aText, bText, cText, template, sourceText = '') {
+function composePrompt(aText, bText, cText, template, sourceText = '', checkboxStates = { a: true, b: true, c: true, source: true }) {
   let tpl = template || DEFAULT_PROMPT_VAL || '';
   const hasPlaceholder = /\{\{\s*分析\s*A\s*\}\}|\{\{\s*分析\s*B\s*\}\}|\{\{\s*分析\s*C\s*\}\}|\{\{\s*待分析文本\s*\}\}/.test(tpl);
   if (hasPlaceholder) {
     tpl = tpl
-      .replace(/\{\{\s*待分析文本\s*\}\}/g, sourceText || '')
-      .replace(/\{\{\s*分析\s*A\s*\}\}/g, aText || '')
-      .replace(/\{\{\s*分析\s*B\s*\}\}/g, bText || '')
-      .replace(/\{\{\s*分析\s*C\s*\}\}/g, cText || '');
+      .replace(/\{\{\s*待分析文本\s*\}\}/g, checkboxStates.source ? (sourceText || '') : '')
+      .replace(/\{\{\s*分析\s*A\s*\}\}/g, checkboxStates.a ? (aText || '') : '')
+      .replace(/\{\{\s*分析\s*B\s*\}\}/g, checkboxStates.b ? (bText || '') : '')
+      .replace(/\{\{\s*分析\s*C\s*\}\}/g, checkboxStates.c ? (cText || '') : '');
     return tpl;
   }
-  const lines = [
-    (sourceText || '').trim(),
-    '',
-    '--- 分析者 ChatGPT 的观点 ---', aText || '',
-    '',
-    '--- 分析者 Gemini 的观点 ---', bText || '',
-    '',
-    '--- 分析者 Claude 的观点 ---', cText || ''
-  ];
-  return lines.join('\n');
+  const lines = [];
+  if (checkboxStates.source && sourceText) {
+    lines.push(sourceText.trim());
+    lines.push('');
+  }
+  if (checkboxStates.a && aText) {
+    lines.push('--- 分析者 ChatGPT 的观点 ---', aText);
+    lines.push('');
+  }
+  if (checkboxStates.b && bText) {
+    lines.push('--- 分析者 Gemini 的观点 ---', bText);
+    lines.push('');
+  }
+  if (checkboxStates.c && cText) {
+    lines.push('--- 分析者 Claude 的观点 ---', cText);
+  }
+  return lines.join('\n').trim();
 }
 function loadDefaultPrompt(stateAlive){
   safeGet({ defaultPrompt: '' }, (res) => {
@@ -141,13 +181,20 @@ function loadDefaultPrompt(stateAlive){
 }
 function updateFinalPrompt(){}
 function loadAllTexts(stateAlive, els){
-  safeGet({ aText: '', bText: '', cText: '', sourceText: '' }, (res) => {
+  safeGet({ aText: '', bText: '', cText: '', sourceText: '', checkboxStates: { source: true, a: true, b: true, c: true } }, (res) => {
     if (!stateAlive) return;
     try {
       els.a.value = (res && res.aText) || '';
       els.b.value = (res && res.bText) || '';
       els.c.value = (res && res.cText) || '';
       els.sourceText.value = (res && res.sourceText) || '';
+
+      // 恢复复选框状态
+      const checkboxStates = (res && res.checkboxStates) || { source: true, a: true, b: true, c: true };
+      els.checkboxSource.checked = checkboxStates.source !== false; // 默认为 true
+      els.checkboxA.checked = checkboxStates.a !== false;
+      els.checkboxB.checked = checkboxStates.b !== false;
+      els.checkboxC.checked = checkboxStates.c !== false;
     } catch (_) {}
     updateFinalPrompt();
   });
@@ -160,7 +207,13 @@ function bindPersistence(els, state){
         aText: els.a.value || '',
         bText: els.b.value || '',
         cText: els.c.value || '',
-        sourceText: els.sourceText.value || ''
+        sourceText: els.sourceText.value || '',
+        checkboxStates: {
+          source: els.checkboxSource.checked,
+          a: els.checkboxA.checked,
+          b: els.checkboxB.checked,
+          c: els.checkboxC.checked
+        }
       });
     }, PERSIST_DEBOUNCE_MS);
   }
@@ -168,17 +221,36 @@ function bindPersistence(els, state){
   els.a.addEventListener('input', persist);
   els.b.addEventListener('input', persist);
   els.c.addEventListener('input', persist);
+
+  // 为复选框添加事件监听器
+  els.checkboxSource.addEventListener('change', persist);
+  els.checkboxA.addEventListener('change', persist);
+  els.checkboxB.addEventListener('change', persist);
+  els.checkboxC.addEventListener('change', persist);
 }
 function bindActions(el, els){
   els.btnCopy.addEventListener("click", async () => {
     try {
-      const finalPrompt = composePrompt(els.a.value || '', els.b.value || '', els.c.value || '', DEFAULT_PROMPT_VAL, els.sourceText.value || '');
+      const checkboxStates = {
+        source: els.checkboxSource.checked,
+        a: els.checkboxA.checked,
+        b: els.checkboxB.checked,
+        c: els.checkboxC.checked
+      };
+      const finalPrompt = composePrompt(
+        els.a.value || '',
+        els.b.value || '',
+        els.c.value || '',
+        DEFAULT_PROMPT_VAL,
+        els.sourceText.value || '',
+        checkboxStates
+      );
       await navigator.clipboard.writeText(finalPrompt);
       const t = els.btnCopy.textContent;
       els.btnCopy.textContent = "已复制";
       els.btnCopy.style.background = "#10b981";
-      setTimeout(() => { 
-        els.btnCopy.textContent = t; 
+      setTimeout(() => {
+        els.btnCopy.textContent = t;
         els.btnCopy.style.background = "";
       }, UI_FEEDBACK_MS_COPY);
     } catch (_) {}
