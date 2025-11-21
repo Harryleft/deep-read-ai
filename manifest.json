@@ -37,7 +37,13 @@
         "https://chatgpt.com/*",
         "https://claude.ai/*"
       ],
-      "js": ["content/contentScript.js"],
+      "js": [
+        "content/constants.js",
+        "content/storage.js",
+        "content/layout.js",
+        "content/ui.js",
+        "content/bootstrap.js"
+      ],
       "run_at": "document_idle"
     }
   ]
