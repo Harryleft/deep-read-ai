@@ -78,7 +78,7 @@ function renderSidebar(root){
     </div>
     <div class="toolbar">
       <button id="close-sidebar">关闭</button>
-      <button id="btn-copy">复制本轮提示词</button>
+      <button id="btn-copy">复制</button>
       <button id="btn-clear">清除</button>
       <button id="btn-settings">设置</button>
     </div>
