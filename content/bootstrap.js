@@ -15,7 +15,7 @@ function buildShadowSidebar(el) {
 function ensureSidebar() {
   let el = document.getElementById(SIDEBAR_ID);
   if (el) return el;
-  injectSiteSpecificCSS();
+  injectGlobalCSS();
   el = document.createElement("div");
   el.id = SIDEBAR_ID;
   el.style.position = "fixed";
