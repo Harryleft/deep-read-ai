@@ -179,8 +179,9 @@ function bindActions(el, els){
   els.btnClear.addEventListener("click", () => {
     els.a.value = "";
     els.b.value = "";
+    els.c.value = "";
     els.sourceText.value = "";
-    safeSet({ aText: "", bText: "", sourceText: "" });
+    safeSet({ aText: "", bText: "", cText: "", sourceText: "" });
   });
   els.btnClose.addEventListener("click", () => { el.style.display = "none"; setRightSpace(false); });
   function openOptions() { try { chrome.runtime.openOptionsPage(); } catch (_) { try { chrome.runtime.sendMessage({ type: 'OPEN_OPTIONS' }); } catch (_) {} } }
