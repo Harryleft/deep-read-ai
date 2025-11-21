@@ -156,6 +156,78 @@ function applyAdaptiveLayout(enable) {
     applyFlexLayout(enable);
   }
 }
+function injectSiteSpecificCSS() {
+  const hostname = window.location.hostname;
+  let css = '';
+  const commonCSS = `
+    body.ai-sidebar-open { overflow-x: hidden !important; }
+    .ai-sidebar-content-shift { box-sizing: border-box !important; }
+    .ai-sidebar-animate { transition: margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+  `;
+  switch(hostname) {
+    case 'gemini.google.com':
+      css = `
+        .main-content, 
+        .content-wrapper,
+        [data-testid="app-content"],
+        .conversation-container { transition: margin-right 0.3s ease !important; }
+        .main-content { max-width: calc(100% - ${SIDEBAR_WIDTH}px) !important; }
+        .conversation-container { margin-right: ${SIDEBAR_WIDTH}px !important; }
+        .input-area, .prompt-container { margin-right: ${SIDEBAR_WIDTH}px !important; }
+      `;
+      break;
+    case 'claude.ai':
+      css = `
+        .claude-container,
+        .main-container,
+        .content-area,
+        .chat-container { transition: padding-right 0.3s ease !important; }
+        .claude-container { padding-right: ${SIDEBAR_WIDTH}px !important; }
+        .chat-container { padding-right: ${SIDEBAR_WIDTH}px !important; }
+        .message-list, .conversation-content { padding-right: ${SIDEBAR_WIDTH}px !important; }
+      `;
+      break;
+    case 'www.juchats.com':
+      css = `
+        .chat-container,
+        .main-panel,
+        .content-wrapper,
+        .conversation-area { transition: margin-right 0.3s ease !important; }
+        .chat-container { margin-right: ${SIDEBAR_WIDTH}px !important; }
+        .message-container, .chat-content { margin-right: ${SIDEBAR_WIDTH}px !important; }
+        .input-container, .message-input-area { margin-right: ${SIDEBAR_WIDTH}px !important; }
+      `;
+      break;
+    case 'chatgpt.com':
+    case 'chat.openai.com':
+      css = `
+        main,
+        .flex-1,
+        [data-testid="conversation-container"],
+        .conversation-content { transition: margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
+        main > div:first-child { margin-right: ${SIDEBAR_WIDTH}px !important; }
+        .conversation-content { margin-right: ${SIDEBAR_WIDTH}px !important; }
+        .prompt-textarea, .input-container { margin-right: ${SIDEBAR_WIDTH}px !important; }
+      `;
+      break;
+    default:
+      css = `
+        main > div:first-child,
+        .main-content,
+        .content-area,
+        .chat-container,
+        .conversation-container { transition: margin-right 0.3s ease !important; }
+        [class*="chat"], [class*="conversation"], [class*="message"] { transition: margin-right 0.3s ease !important; }
+      `;
+  }
+  const fullCSS = commonCSS + css;
+  if (fullCSS) {
+    const style = document.createElement('style');
+    style.id = 'ai-sidebar-site-css';
+    style.textContent = fullCSS;
+    document.head.appendChild(style);
+  }
+}
 function isVisible(element) {
   return element && 
          element.offsetParent !== null && 
@@ -515,80 +587,6 @@ function ensureSidebar() {
   document.documentElement.appendChild(el);
   buildShadowSidebar(el);
   return el;
-}
-function injectSiteSpecificCSS() {
-  const hostname = window.location.hostname;
-  let css = '';
-  const commonCSS = `
-    body.ai-sidebar-open { overflow-x: hidden !important; }
-    .ai-sidebar-content-shift { box-sizing: border-box !important; }
-    .ai-sidebar-animate { transition: margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
-  `;
-  switch(hostname) {
-    case 'gemini.google.com':
-      css = `
-        .main-content, 
-        .content-wrapper,
-        [data-testid="app-content"],
-        .conversation-container { transition: margin-right 0.3s ease !important; }
-        .main-content { max-width: calc(100% - ${SIDEBAR_WIDTH}px) !important; }
-        .conversation-container { margin-right: ${SIDEBAR_WIDTH}px !important; }
-        .input-area, .prompt-container { margin-right: ${SIDEBAR_WIDTH}px !important; }
-      `;
-      break;
-    case 'claude.ai':
-      css = `
-        .claude-container,
-        .main-container,
-        .content-area,
-        .chat-container { transition: padding-right 0.3s ease !important; }
-        .claude-container { padding-right: ${SIDEBAR_WIDTH}px !important; }
-        .chat-container { padding-right: ${SIDEBAR_WIDTH}px !important; }
-        .message-list, .conversation-content { padding-right: ${SIDEBAR_WIDTH}px !important; }
-      `;
-      break;
-    case 'www.juchats.com':
-      css = `
-        .chat-container,
-        .main-panel,
-        .content-wrapper,
-        .conversation-area { transition: margin-right 0.3s ease !important; }
-        .chat-container { margin-right: ${SIDEBAR_WIDTH}px !important; }
-        .message-container, .chat-content { margin-right: ${SIDEBAR_WIDTH}px !important; }
-        .input-container, .message-input-area { margin-right: ${SIDEBAR_WIDTH}px !important; }
-      `;
-      break;
-    case 'chatgpt.com':
-    case 'chat.openai.com':
-      css = `
-        main,
-        .flex-1,
-        [data-testid="conversation-container"],
-        .conversation-content { transition: margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; }
-        main > div:first-child { margin-right: ${SIDEBAR_WIDTH}px !important; }
-        .conversation-content { margin-right: ${SIDEBAR_WIDTH}px !important; }
-        .prompt-textarea, .input-container { margin-right: ${SIDEBAR_WIDTH}px !important; }
-        @media (max-width: 768px) { main, .conversation-content { margin-right: 0 !important; } }
-      `;
-      break;
-    default:
-      css = `
-        main > div:first-child,
-        .main-content,
-        .content-area,
-        .chat-container,
-        .conversation-container { transition: margin-right 0.3s ease !important; }
-        [class*="chat"], [class*="conversation"], [class*="message"] { transition: margin-right 0.3s ease !important; }
-        @media (max-width: 768px) { main > div:first-child, .main-content, .content-area { margin-right: 0 !important; } }
-      `;
-  }
-  const fullCSS = commonCSS + css;
-  if (fullCSS) {
-    const style = document.createElement('style');
-    style.id = 'ai-sidebar-site-css';
-    style.textContent = fullCSS;
-    document.head.appendChild(style);
-  }
 }
 function toggleSidebar() {
   const el = ensureSidebar();
