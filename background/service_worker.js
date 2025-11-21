@@ -5,7 +5,6 @@ function loadSupportedHosts() {
   chrome.storage.local.get({ supportedHosts: [] }, (res) => {
     if (res.supportedHosts && res.supportedHosts.length > 0) {
       SUPPORTED_HOSTS = res.supportedHosts;
-      console.log('[AI Sidebar] 已加载支持的主机列表:', SUPPORTED_HOSTS);
     }
   });
 }
@@ -32,7 +31,41 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   if (msg.type === "OPEN_OPTIONS") {
     chrome.runtime.openOptionsPage();
   }
+
+  // 处理侧边栏内容更新消息
+  if (msg.type === "SIDEBAR_CONTENT_UPDATE") {
+    // 广播给所有支持的标签页（除了发送者）
+    broadcastSidebarUpdate(msg.data, sender.tab?.id);
+  }
 });
+
+// 广播侧边栏更新给所有支持的标签页
+async function broadcastSidebarUpdate(data, excludeTabId) {
+  try {
+    // 获取所有标签页
+    const tabs = await chrome.tabs.query({});
+
+    // 向支持的标签页发送消息
+    for (const tab of tabs) {
+      // 跳过发送者标签页和不支持的标签页
+      if (tab.id === excludeTabId || !isSupported(tab.url)) {
+        continue;
+      }
+
+      try {
+        await chrome.tabs.sendMessage(tab.id, {
+          type: "SIDEBAR_SYNC_UPDATE",
+          data: data
+        });
+      } catch (error) {
+        // 静默处理发送失败（可能content script未加载）
+        console.debug(`向标签页 ${tab.id} 发送同步消息失败:`, error);
+      }
+    }
+  } catch (error) {
+    console.debug('广播侧边栏更新失败:', error);
+  }
+}
 
 // 监听存储变化，更新支持的主机列表
 chrome.storage.onChanged.addListener((changes, namespace) => {
@@ -40,7 +73,6 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
     const newHosts = changes.supportedHosts.newValue;
     if (newHosts && newHosts.length > 0) {
       SUPPORTED_HOSTS = newHosts;
-      console.log('[AI Sidebar] 支持的主机列表已更新:', SUPPORTED_HOSTS);
     }
   }
 });
@@ -60,10 +92,6 @@ chrome.runtime.onInstalled.addListener(() => {
       cText: '',
       sourceText: ''
     }, (res) => {
-      if (!res || !res.defaultPrompt) {
-        // 不在这里设置默认模板，让用户在设置页面配置
-        console.log('[AI Sidebar] 扩展已安装，请在设置页面配置提示词模板');
-      }
       // 如果没有支持的主机列表，设置默认值
       if (!res.supportedHosts || res.supportedHosts.length === 0) {
         chrome.storage.local.set({ supportedHosts: ["gemini.google.com", "www.juchats.com", "chatgpt.com"] });

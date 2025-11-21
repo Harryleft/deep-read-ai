@@ -16,3 +16,43 @@ button:active { background: #1d4ed8; }
 button:disabled { opacity: 0.6; cursor: not-allowed; background: #9ca3af; }
 button:disabled:hover { background: #9ca3af; }
 input[type=checkbox] { width: 16px; height: 16px; accent-color: #3b82f6; }
+
+/* 快捷提示词配置样式 */
+.quick-prompts-container { border: 1px solid #d1d5db; border-radius: 8px; background: #ffffff; }
+.quick-prompts-header { display: flex; justify-content: flex-start; align-items: center; padding: 16px; border-bottom: 1px solid #e5e7eb; background: #f9fafb; border-radius: 8px 8px 0 0; }
+.quick-prompts-list { min-height: 200px; max-height: 400px; overflow-y: auto; }
+.quick-prompt-item { display: flex; align-items: flex-start; padding: 12px 16px; border-bottom: 1px solid #f3f4f6; transition: background-color 0.2s; }
+.quick-prompt-item:hover { background-color: #f8fafc; }
+.quick-prompt-item:last-child { border-bottom: none; }
+.quick-prompt-content { flex: 1; margin-right: 12px; }
+.quick-prompt-text { width: 100%; min-height: 24px; padding: 6px 8px; border: 1px solid transparent; border-radius: 4px; font-size: 14px; line-height: 1.5; resize: vertical; transition: border-color 0.2s; background: transparent; }
+.quick-prompt-text:focus { border-color: #3b82f6; background: white; outline: none; }
+.quick-prompt-description { width: 100%; margin-top: 4px; padding: 4px 8px; border: 1px solid transparent; border-radius: 4px; font-size: 12px; color: #6b7280; resize: vertical; transition: border-color 0.2s; background: transparent; }
+.quick-prompt-description:focus { border-color: #3b82f6; background: white; outline: none; }
+.quick-prompt-actions { display: flex; flex-direction: column; gap: 4px; }
+.quick-prompt-actions button { padding: 4px 8px; font-size: 12px; min-width: auto; }
+.btn-add { background: #10b981; }
+.btn-add:hover { background: #059669; }
+.btn-add:active { background: #047857; }
+.btn-delete { background: #ef4444; }
+.btn-delete:hover { background: #dc2626; }
+.btn-delete:active { background: #b91c1c; }
+
+/* 拖拽排序样式 */
+.quick-prompt-item.dragging { opacity: 0.5; }
+.quick-prompt-item.drag-over { border-top: 2px solid #3b82f6; }
+
+/* 空状态样式 */
+.quick-prompts-empty { text-align: center; padding: 40px 20px; color: #9ca3af; }
+.quick-prompts-empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+.quick-prompts-empty-text { font-size: 16px; margin-bottom: 8px; }
+.quick-prompts-empty-subtext { font-size: 14px; }
+
+/* 添加表单样式 */
+.quick-prompt-add-form { padding: 16px; border-bottom: 1px solid #e5e7eb; background: #f0f9ff; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 500; color: #374151; }
+.form-group input, .form-group textarea { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+.form-group input:focus, .form-group textarea:focus { border-color: #3b82f6; outline: none; }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.form-actions button { padding: 8px 16px; }

@@ -3,7 +3,8 @@
     "allow": [
       "mcp__thinking__sequentialthinking",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(node:*)"
     ],
     "deny": [],
     "ask": []

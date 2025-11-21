@@ -22,18 +22,20 @@
     "48": "assets/icons/icon-48.svg",
     "128": "assets/icons/icon-128.svg"
   },
-  "permissions": ["scripting", "activeTab", "storage"],
+  "permissions": ["scripting", "activeTab", "storage", "clipboardRead"],
   "host_permissions": [
     "https://gemini.google.com/*",
     "https://www.juchats.com/*",
-    "https://chatgpt.com/*"
+    "https://chatgpt.com/*",
+    "https://claude.ai/*"
   ],
   "content_scripts": [
     {
       "matches": [
         "https://gemini.google.com/*",
         "https://www.juchats.com/*",
-        "https://chatgpt.com/*"
+        "https://chatgpt.com/*",
+        "https://claude.ai/*"
       ],
       "js": ["content/contentScript.js"],
       "run_at": "document_idle"
