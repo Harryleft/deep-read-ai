@@ -520,7 +520,9 @@
 
   // 监听来自 background 的消息
   chrome.runtime.onMessage.addListener(function(msg) {
+    console.log('Content script received message:', msg);
     if (!msg || msg.type !== 'TOGGLE_SIDEBAR') return;
+    console.log('TOGGLE_SIDEBAR message received, initializing sidebar');
     var sb = initSidebar();
     sb.toggle();
   });
