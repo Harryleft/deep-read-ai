@@ -1,0 +1,16 @@
+{
+  "name": "ai-cross-prompt-workspace",
+  "version": "0.3.0",
+  "description": "AI 交叉理解提示词工作台 - Chrome MV3 Extension",
+  "type": "module",
+  "scripts": {
+    "dev": "vite build --watch --mode development",
+    "build": "vite build && node scripts/inline-chunks.js",
+    "clean": "rimraf dist"
+  },
+  "devDependencies": {
+    "vite": "^5.0.2",
+    "vite-plugin-static-copy": "^1.0.0",
+    "rimraf": "^5.0.5"
+  }
+}

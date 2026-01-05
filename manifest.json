@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AI 交叉理解提示词工作台",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "常驻侧边栏提示词组合器（不调用AI）。",
   "action": {
     "default_title": "AI 交叉理解提示词工作台",
@@ -11,13 +11,12 @@
     }
   },
   "background": {
-    "service_worker": "background/service_worker.js"
+    "service_worker": "background.js"
   },
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": true
   },
-  
   "icons": {
     "48": "assets/icons/icon-48.svg",
     "128": "assets/icons/icon-128.svg"
@@ -37,13 +36,7 @@
         "https://chatgpt.com/*",
         "https://claude.ai/*"
       ],
-      "js": [
-        "content/constants.js",
-        "content/storage.js",
-        "content/layout.js",
-        "content/ui.js",
-        "content/bootstrap.js"
-      ],
+      "js": ["content.js"],
       "run_at": "document_idle"
     }
   ]
