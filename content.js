@@ -82,6 +82,88 @@
 \n\
 逐一给出这些问题的最佳答案或推理路径';
 
+  // ==================== AI 平台选择器 ====================
+
+  var AI_PLATFORM_SELECTORS = {
+    'chatgpt.com': [
+      '[data-message-author-role="assistant"] .markdown',
+      '.markdown.prose'
+    ],
+    'gemini.google.com': [
+      '.model-response',
+      '.whitespace-pre-wrap'
+    ],
+    'claude.ai': [
+      '.font-claude-message',
+      '.prose'
+    ],
+    'www.juchats.com': [
+      '.message-content',
+      '.ai-reply'
+    ]
+  };
+
+  // ==================== 平台检测和提取 ====================
+
+  function getCurrentHostname() {
+    try {
+      return window.location.hostname;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function detectPlatform() {
+    var hostname = getCurrentHostname();
+    for (var platform in AI_PLATFORM_SELECTORS) {
+      if (hostname === platform || hostname.endsWith('.' + platform)) {
+        return platform;
+      }
+    }
+    return null;
+  }
+
+  function extractContent() {
+    var platform = detectPlatform();
+    if (!platform) {
+      console.log('Unsupported platform:', getCurrentHostname());
+      return null;
+    }
+
+    console.log('Detected platform:', platform);
+
+    var selectors = AI_PLATFORM_SELECTORS[platform];
+    for (var i = 0; i < selectors.length; i++) {
+      var elements = document.querySelectorAll(selectors[i]);
+      if (elements.length > 0) {
+        // 获取最后一个元素（最新的回复）
+        var element = elements[elements.length - 1];
+        var text = element.textContent.trim();
+        if (text) {
+          console.log('Extracted content from:', selectors[i], 'Length:', text.length);
+          return {
+            platform: platform,
+            content: text,
+            selector: selectors[i]
+          };
+        }
+      }
+    }
+
+    console.log('No content found for platform:', platform);
+    return null;
+  }
+
+  function getTargetFieldForPlatform(platform) {
+    var mapping = {
+      'chatgpt.com': 'a',      // ChatGPT → 分析 A
+      'gemini.google.com': 'b', // Gemini → 分析 B
+      'claude.ai': 'c',         // Claude → 分析 C
+      'www.juchats.com': 'source' // Juchats → 待分析文本
+    };
+    return mapping[platform] || null;
+  }
+
   // ==================== 存储工具函数 ====================
 
   function safeGet(defaults) {
@@ -416,6 +498,7 @@
     toolbar.className = 'sidebar-toolbar';
     toolbar.innerHTML = '\
       <button id="close-sidebar">关闭</button>\
+      <button id="btn-extract">📋 提取</button>\
       <button id="btn-copy">复制</button>\
       <button id="btn-clear">清除</button>\
       <button id="btn-settings">设置</button>\
@@ -462,6 +545,66 @@
       bField.setValue('');
       cField.setValue('');
       await safeSet({ sourceText: '', aText: '', bText: '', cText: '' });
+    });
+
+    // 提取按钮事件
+    toolbar.querySelector('#btn-extract').addEventListener('click', function() {
+      console.log('Extract button clicked');
+      var extracted = extractContent();
+
+      if (!extracted) {
+        // 无法提取内容，显示提示
+        var btn = toolbar.querySelector('#btn-extract');
+        var originalText = btn.textContent;
+        btn.textContent = '❌ 无法提取';
+        btn.style.background = '#ef4444';
+        setTimeout(function() {
+          btn.textContent = originalText;
+          btn.style.background = '';
+        }, 2000);
+        return;
+      }
+
+      // 确定目标字段
+      var targetField = getTargetFieldForPlatform(extracted.platform);
+      if (!targetField) {
+        console.log('No target field for platform:', extracted.platform);
+        return;
+      }
+
+      // 填充内容
+      var fieldMap = {
+        'source': sourceField,
+        'a': aField,
+        'b': bField,
+        'c': cField
+      };
+
+      var targetFieldObj = fieldMap[targetField];
+      if (targetFieldObj) {
+        targetFieldObj.setValue(extracted.content);
+
+        // 显示成功反馈
+        var btn = toolbar.querySelector('#btn-extract');
+        var originalText = btn.textContent;
+        btn.textContent = '✓ 已提取';
+        btn.style.background = '#10b981';
+        btn.style.color = '#fff';
+
+        // 保存到存储
+        var storageKey = targetField === 'source' ? 'sourceText' : targetField + 'Text';
+        var data = {};
+        data[storageKey] = extracted.content;
+        safeSet(data);
+
+        setTimeout(function() {
+          btn.textContent = originalText;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 1500);
+
+        console.log('Content extracted and saved to:', targetField);
+      }
     });
 
     toolbar.querySelector('#btn-settings').addEventListener('click', function() {

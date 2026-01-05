@@ -84,3 +84,50 @@ chrome.runtime.onInstalled.addListener(function() {
 
 // 添加调试：确认 Service Worker 已启动
 console.log('Background Service Worker loaded, DEFAULT_HOSTS:', DEFAULT_HOSTS);
+
+// 监听快捷键命令
+chrome.commands.onCommand.addListener(function(command) {
+  console.log('Command received:', command);
+
+  if (command === 'toggle-sidebar') {
+    // 获取当前活动标签页
+    chrome.tabs.query({ active: true, currentWindow: true }, function(tabs) {
+      if (tabs.length === 0) return;
+
+      var tab = tabs[0];
+      console.log('Toggle sidebar for tab:', tab.url);
+
+      if (!tab.url) return;
+
+      // 检查是否为支持的主机
+      if (!isSupported(tab.url)) {
+        console.log('URL not supported for shortcut');
+        return;
+      }
+
+      // 发送消息切换侧边栏
+      chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_SIDEBAR' }, function(response) {
+        if (chrome.runtime.lastError) {
+          console.log('Failed to send message, trying to inject:', chrome.runtime.lastError.message);
+          // Content script可能未加载，尝试注入
+          chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            files: ['content.js']
+          }, function() {
+            if (chrome.runtime.lastError) {
+              console.log('Failed to inject:', chrome.runtime.lastError.message);
+            } else {
+              console.log('Content script injected, sending toggle message');
+              // 注入后再次发送消息
+              setTimeout(function() {
+                chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_SIDEBAR' });
+              }, 100);
+            }
+          });
+        } else {
+          console.log('Sidebar toggled via shortcut');
+        }
+      });
+    });
+  }
+});

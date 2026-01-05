@@ -22,6 +22,15 @@
     "128": "assets/icons/icon-128.svg"
   },
   "permissions": ["scripting", "activeTab", "storage", "clipboardRead"],
+  "commands": {
+    "toggle-sidebar": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "切换侧边栏"
+    }
+  },
   "host_permissions": [
     "https://gemini.google.com/*",
     "https://www.juchats.com/*",
