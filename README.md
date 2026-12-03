@@ -3,7 +3,6 @@
 > 智能阅读辅助工具 - 融合多个 AI 的视角，深度理解文本内容
 
 [![Chrome Extension](https://img.shields.io/badge/Chrome-Extension-green.svg)](https://chrome.google.com/webstore)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ## 📖 简介
 
